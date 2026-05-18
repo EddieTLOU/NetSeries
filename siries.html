@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetSeries - Premium Theater</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #040406;
+            color: #ffffff;
+            overflow-x: hidden;
+            padding-bottom: 60px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- APPLE GLASS NAVIGATION BAR --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 50px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .logo {
+            color: #00d2ff; 
+            font-size: 24px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-container {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(40px) saturate(220%);
+            -webkit-backdrop-filter: blur(40px) saturate(220%);
+            padding: 6px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            z-index: 20;
+        }
+
+        .toggle-btn {
+            padding: 10px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .toggle-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .toggle-btn.active {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+        }
+
+        /* --- DISPLAY WRAPPERS --- */
+        .page-view {
+            display: none;
+        }
+        .page-view.active-page {
+            display: block;
+        }
+
+        /* --- HERO SPLASH BILLBOARD --- */
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 85vh;
+            background: linear-gradient(to bottom, rgba(4,4,6,0) 0%, rgba(4,4,6,1) 98%), 
+                        url('https://wallpapers.com/images/featured/dexter-fe9qbtzm9bbv0xxj.jpg') no-repeat center 15%/cover;
+            display: flex;
+            align-items: center;
+            padding: 0 50px;
+        }
+
+        .hero-content {
+            max-width: 650px;
+            margin-top: 100px;
+        }
+
+        .hero-title {
+            font-size: 76px;
+            font-weight: 900;
+            color: #e50914; 
+            text-transform: uppercase;
+            line-height: 1;
+            margin-bottom: 20px;
+            letter-spacing: -2px;
+            text-shadow: 0 5px 35px rgba(0,0,0,0.9);
+        }
+
+        .hero-desc {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.75);
+            line-height: 1.65;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 15px rgba(0,0,0,0.7);
+        }
+
+        .hero-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            color: #000000;
+            padding: 16px 38px;
+            border-radius: 35px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255,255,255,0.25);
+        }
+
+        .hero-action-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: #000000;
+        }
+
+        .hero-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(255,255,255,0.4);
+            background: #f0f0f0;
+        }
+
+        /* --- CARD GRID LAYOUTS --- */
+        .content-section {
+            padding: 0 50px;
+            margin-top: -40px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .section-heading {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 28px;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 30px;
+        }
+
+        /* --- MEDIA CARDS --- */
+        .media-card {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s;
+            cursor: pointer;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        .media-card * {
+            pointer-events: none;
+        }
+
+        .media-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255,255,255,0.08);
+        }
+
+        .poster-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 145%; 
+            overflow: hidden;
+        }
+
+        .poster-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .media-card:hover .poster-wrapper img {
+            transform: scale(1.06);
+        }
+
+        .title-label {
+            padding: 18px 14px;
+            text-align: left;
+            background: rgba(15, 15, 20, 0.3);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .title-label h3 {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 15px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* --- EXTENDED DETAILS WRAPPERS --- */
+        .fullscreen-view {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #040406;
+            z-index: 100;
+            display: none; 
+            overflow-y: auto;
+        }
+
+        .view-banner {
+            position: relative;
+            width: 100%;
+            height: 55vh;
+            display: flex;
+            align-items: flex-end;
+            padding: 50px 50px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 35px;
+            right: 50px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 110;
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+        }
+
+        .close-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #fff;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.08) rotate(90deg);
+        }
+
+        .view-title {
+            font-size: 68px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+            text-shadow: 0 4px 30px rgba(0,0,0,0.95);
+        }
+
+        .view-controls {
+            padding: 0 50px;
+            margin-bottom: 35px;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            color: #000000;
+            padding: 16px 44px;
+            border-radius: 35px;
+            font-size: 15px;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255,255,255,0.25);
+        }
+
+        .action-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: #000;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(255,255,255,0.4);
+        }
+
+        .view-desc {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.65);
+            max-width: 800px;
+            line-height: 1.7;
+            margin-top: 25px;
+        }
+
+        /* --- SEASON DROP BOX SELECTOR --- */
+        .season-selector-wrapper {
+            padding: 0 50px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .season-selector-wrapper label {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 700;
+        }
+
+        .season-dropdown {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            outline: none;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s;
+        }
+
+        .season-dropdown:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #00d2ff;
+        }
+
+        .season-dropdown option {
+            background: #0f0f14;
+            color: #fff;
+        }
+
+        .episodes-container {
+            padding: 0 50px 100px 50px;
+        }
+
+        .episodes-header {
+            font-size: 22px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 14px;
+            margin-bottom: 24px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .episode-row-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .ep-list-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 22px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+
+        .ep-list-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateX(6px);
+        }
+
+        .ep-play-icon {
+            color: #00d2ff;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ep-play-icon svg {
+            width: 12px;
+            height: 12px;
+            fill: #00d2ff;
+        }
+
+        /* --- TRACK PROGRESS LINE CONTROLS --- */
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            overflow: hidden;
+        }
+        .progress-current {
+            height: 100%;
+            background: linear-gradient(90deg, #0098ff, #00d2ff); 
+            width: 0%;
+            box-shadow: 0 0 12px #00d2ff;
+        }
+
+        .library-placeholder {
+            text-align: center;
+            padding: 140px 20px;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 16px;
+            font-weight: 500;
+            grid-column: 1 / -1;
+        }
+
+        /* --- THEATER PLAYER OVERLAY HUD --- */
+        #videoPlayerContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            z-index: 500;
+            display: none;
+        }
+
+        #mainVideoAsset {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .exit-stream-btn {
+            position: absolute;
+            top: 35px;
+            left: 50px;
+            background: rgba(20, 20, 25, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            padding: 14px 28px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            z-index: 520;
+            backdrop-filter: blur(30px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .exit-stream-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: #fff;
+        }
+        .exit-stream-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.02);
+        }
+
+        .player-controls-panel {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 100px);
+            max-width: 1100px;
+            background: rgba(12, 12, 15, 0.6);
+            backdrop-filter: blur(40px) saturate(210%);
+            padding: 24px 38px;
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 40px 120px rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            z-index: 510;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .timeline-box {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            width: 100%;
+        }
+
+        .play-pause-toggle-btn {
+            background: #ffffff;
+            border: none;
+            color: #000000;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .play-pause-toggle-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #000;
+        }
+
+        .timeline-scrubber {
+            flex-grow: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .timeline-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00d2ff, #ffffff); 
+            border-radius: 4px;
+        }
+
+        .time-counter {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.65);
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        .player-idle {
+            cursor: none !important;
+        }
+        .player-idle .player-controls-panel {
+            transform: translate(-50%, 40px);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .player-idle .exit-stream-btn {
+            transform: translateY(-25px);
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+            NetSeries
+        </div>
+        <div class="toggle-container">
+            <a href="http://nettube.org/" class="toggle-btn">
+                <svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+                Movies
+            </a>
+            <button class="toggle-btn active" id="tab-series" onclick="navigateTabs('series')">
+                <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 3c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-4c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                Series
+            </button>
+            <button class="toggle-btn" id="tab-library" onclick="navigateTabs('library')">
+                <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
+                My Library
+            </button>
+        </div>
+    </header>
+
+    <div id="page-series-view" class="page-view active-page">
+        <section class="hero">
+            <div class="hero-content">
+                <h1 class="hero-title">Dexter</h1>
+                <p class="hero-desc">By day, Dexter Morgan is a clean-cut blood-spatter analyst for the Miami Police Department. By night, he lives a second life executing calculated acts of vigilante justice against unpunished murderers.</p>
+                <div class="hero-action-btn" onclick="launchVideoCore('YOUR_DEXTER_S01E01_URL.mp4', 'Dexter S1 E1', 'https://cdn.europosters.eu/image/750/23313.jpg', 0)">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Play Season 1 Episode 1
+                </div>
+            </div>
+        </section>
+
+        <main class="content-section">
+            <h2 class="section-heading">Your Catalog</h2>
+            <div class="grid-layout">
+                
+                <div class="media-card" onclick="openShowDashboard('dexter')">
+                    <div class="poster-wrapper"><img src="https://cdn.europosters.eu/image/750/23313.jpg" alt="Dexter"></div>
+                    <div class="title-label"><h3>Dexter</h3></div>
+                </div>
+
+                <div class="media-card" onclick="openShowDashboard('squidGame')">
+                    <div class="poster-wrapper"><img src="https://wallpapercave.com/wp/wp15116736.webp" alt="Squid Game"></div>
+                    <div class="title-label"><h3>Squid Game</h3></div>
+                </div>
+
+                <div class="media-card" onclick="openShowDashboard('tbbt')">
+                    <div class="poster-wrapper"><img src="https://m.media-amazon.com/images/M/MV/BY2FmYTI5MDMtMDA3Ni00NDAzLWE3MGMtMzhkYWYwYzNhOWQ2XkEyXkFqcGc@._V1_.jpg" alt="The Big Bang Theory"></div>
+                    <div class="title-label"><h3>The Big Bang Theory</h3></div>
+                </div>
+
+                <div class="media-card" onclick="openShowDashboard('youngSheldon')">
+                    <div class="poster-wrapper"><img src="https://m.media-amazon.com/images/M/MV/BDcxYzg2NzAtYTM3ZC00YzVmLThmYjUtNTRmNWIyY2MwMWFjXkEyXkFqcGc@._V1_.jpg" alt="Young Sheldon"></div>
+                    <div class="title-label"><h3>Young Sheldon</h3></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="page-library-view" class="page-view" style="padding-top: 140px; padding-left: 50px; padding-right: 50px;">
+        <h2 class="section-heading">Continue Watching</h2>
+        <div class="grid-layout" id="libraryShowcaseDeck"></div>
+        <div id="fallbackNotice" class="library-placeholder">Your library deck is empty. Everything you start watching queues here automatically!</div>
+    </div>
+
+
+    <div id="globalShowViewer" class="fullscreen-view">
+        <button class="close-btn" onclick="closeShowDashboard()"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+        <div id="viewerBanner" class="view-banner">
+            <h1 id="viewerTitle" class="view-title">Series Title</h1>
+        </div>
+        <div class="view-controls">
+            <div class="action-btn" id="viewerPrimaryPlayBtn">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Play From Start
+            </div>
+            <p id="viewerDesc" class="view-desc">Description text...</p>
+        </div>
+
+        <div class="season-selector-wrapper">
+            <label for="seasonSelectBox">Choose Season:</label>
+            <select id="seasonSelectBox" class="season-dropdown" onchange="renderEpisodesForSelectedSeason()"></select>
+        </div>
+
+        <div class="episodes-container">
+            <div class="episodes-header">Choose Episode</div>
+            <div class="episode-row-list" id="viewerEpisodeList"></div>
+        </div>
+    </div>
+
+
+    <div id="videoPlayerContainer">
+        <button class="exit-stream-btn" onclick="shutdownVideoCore()">
+            <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Return to Menu
+        </button>
+        <video id="mainVideoAsset"></video>
+        <div class="player-controls-panel">
+            <div class="timeline-box">
+                <button class="play-pause-toggle-btn" onclick="togglePlaybackEngine()" id="hudPlayPauseBtn">
+                    <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <div class="timeline-scrubber" onclick="scrubTimeline(event)">
+                    <div id="timelineProgressFill" class="timeline-progress"></div>
+                </div>
+                <div id="playerTimeCounter" class="time-counter">00:00 / 00:00</div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // MASSIVE COMPREHENSIVE DATABANK STORAGE FOR SEASONS AND EPISODES
+        const seriesDatabase = {
+            dexter: {
+                title: "Dexter",
+                desc: "By day, Dexter Morgan is a clean-cut blood-spatter analyst for the Miami Police Department. By night, he lives a second life executing calculated acts of vigilante justice against unpunished murderers.",
+                banner: "https://wallpapers.com/images/featured/dexter-fe9qbtzm9bbv0xxj.jpg",
+                poster: "https://cdn.europosters.eu/image/750/23313.jpg",
+                seasonsCount: 2,
+                episodes: {
+                    1: [
+                        { name: "Episode 1: Pilot", url: "YOUR_DEXTER_S01E01_URL.mp4" },
+                        { name: "Episode 2: Crocodile", url: "YOUR_DEXTER_S01E02_URL.mp4" },
+                        { name: "Episode 3: Popping Cherry", url: "YOUR_DEXTER_S01E03_URL.mp4" }
+                    ],
+                    2: [
+                        { name: "Episode 1: It's Alive!", url: "YOUR_DEXTER_S02E01_URL.mp4" },
+                        { name: "Episode 2: Waiting to Exhale", url: "YOUR_DEXTER_S02E02_URL.mp4" },
+                        { name: "Episode 3: An Inconvenient Lie", url: "YOUR_DEXTER_S02E03_URL.mp4" }
+                    ]
+                }
+            },
+            squidGame: {
+                title: "Squid Game",
+                desc: "Hundreds of cash-strapped players accept a strange invitation to compete in children's games. Inside, a tempting prize awaits with deadly high stakes.",
+                banner: "https://images.ctfassets.net/4cd45et68cgf/3BJQrujAXLeXXsWXnolmvB/28845a87ecb25a0609c2e9faec57736c/EN_SQdGame_Main_PlayGround_Horizontal_RGB_PRE.jpg?w=1200",
+                poster: "https://wallpapercave.com/wp/wp15116736.webp",
+                seasonsCount: 3,
+                episodes: {
+                    1: [
+                        { name: "Episode 1: Red Light, Green Light", url: "https://archive.org/download/squid.-game.-s-01-e-01.-dubbed.-webrip.x-264-ion-10eztv.re/Squid.Game.S01E01.DUBBED.WEBRip.x264-ION10%5Beztv.re%5D.mp4" },
+                        { name: "Episode 2: Hell", url: "https://archive.org/download/squid.-game.-s-01-e-02.-dubbed.-webrip.x-264-ion-10eztv.re_202605/Squid.Game.S01E02.DUBBED.WEBRip.x264-ION10%5Beztv.re%5D.mp4" },
+                        { name: "Episode 3: The Man with the Umbrella", url: "https://archive.org/download/squid.-game.-s-01-e-02.-dubbed.-webrip.x-264-ion-10eztv.re_202605/Squid.Game.S01E03.DUBBED.WEBRip.x264-ION10%5Beztv.re%5D.mp4" }
+                    ],
+                    2: [
+                        { name: "Episode 1: The Next Level Game", url: "YOUR_SQUID_GAME_S02E01_URL.mp4" },
+                        { name: "Episode 2: Return to the Arena", url: "YOUR_SQUID_GAME_S02E02_URL.mp4" }
+                    ],
+                    3: [
+                        { name: "Episode 1: The Final Tournament", url: "YOUR_SQUID_GAME_S03E01_URL.mp4" },
+                        { name: "Episode 2: End Game", url: "YOUR_SQUID_GAME_S03E02_URL.mp4" }
+                    ]
+                }
+            },
+            tbbt: {
+                title: "The Big Bang Theory",
+                desc: "Brilliant physicists and roommates Leonard and Sheldon understand the universe perfectly, but navigating everyday life and social relationships with their neighbor Penny is a whole different experiment.",
+                banner: "https://wallpapers.com/images/hd/the-big-bang-theory-pictures-u986f38gexg9ww96.jpg",
+                poster: "https://m.media-amazon.com/images/M/MV/BY2FmYTI5MDMtMDA3Ni00NDAzLWE3MGMtMzhkYWYwYzNhOWQ2XkEyXkFqcGc@._V1_.jpg",
+                seasonsCount: 5,
+                episodes: {
+                    1: [
+                        { name: "Episode 1: Pilot", url: "YOUR_TBBT_S01E01_URL.mp4" },
+                        { name: "Episode 2: The Big Bran Hypothesis", url: "YOUR_TBBT_S01E02_URL.mp4" }
+                    ],
+                    2: [
+                        { name: "Episode 1: The Bad Fish Paradigm", url: "YOUR_TBBT_S02E01_URL.mp4" },
+                        { name: "Episode 2: The Codpiece Topology", url: "YOUR_TBBT_S02E02_URL.mp4" }
+                    ],
+                    3: [
+                        { name: "Episode 1: The Electric Can Opener Fluctuation", url: "YOUR_TBBT_S03E01_URL.mp4" }
+                    ],
+                    4: [
+                        { name: "Episode 1: The Robotic Arm Manipulation", url: "YOUR_TBBT_S04E01_URL.mp4" }
+                    ],
+                    5: [
+                        { name: "Episode 1: The Skank Reflex Analysis", url: "YOUR_TBBT_S05E01_URL.mp4" }
+                    ]
+                }
+            },
+            youngSheldon: {
+                title: "Young Sheldon",
+                desc: "Step back in time to meet 9-year-old Sheldon Cooper as he skips ahead four grades to start high school in East Texas, dealing with a world that doesn't quite know how to handle his advanced mind.",
+                banner: "https://images.alphacoders.com/133/1338575.jpeg",
+                poster: "https://m.media-amazon.com/images/M/MV/BDcxYzg2NzAtYTM3ZC00YzVmLThmYjUtNTRmNWIyY2MwMWFjXkEyXkFqcGc@._V1_.jpg",
+                seasonsCount: 7,
+                episodes: {
+                    1: [{ name: "Episode 1: Pilot", url: "YOUR_YOUNG_SHELDON_S01E01_URL.mp4" }, { name: "Episode 2: Rockets and Commies", url: "YOUR_YOUNG_SHELDON_S01E02_URL.mp4" }],
+                    2: [{ name: "Episode 1: A High-Pitched Buzz", url: "YOUR_YOUNG_SHELDON_S02E01_URL.mp4" }],
+                    3: [{ name: "Episode 1: Quirky Lutheran Quirks", url: "YOUR_YOUNG_SHELDON_S03E01_URL.mp4" }],
+                    4: [{ name: "Episode 1: Graduation", url: "YOUR_YOUNG_SHELDON_S04E01_URL.mp4" }],
+                    5: [{ name: "Episode 1: One Bad Night", url: "YOUR_YOUNG_SHELDON_S05E01_URL.mp4" }],
+                    6: [{ name: "Episode 1: Four Hundred Cartons", url: "YOUR_YOUNG_SHELDON_S06E01_URL.mp4" }],
+                    7: [{ name: "Episode 1: Half a Wiener Schnitzel", url: "YOUR_YOUNG_SHELDON_S07E01_URL.mp4" }]
+                }
+            }
+        };
+
+        let idleTimer;
+        let currentActiveShowKey = "";
+        let globalVideoId = ""; 
+        let globalPosterUrl = "";
+        
+        const playerContainer = document.getElementById('videoPlayerContainer');
+        const videoElement = document.getElementById('mainVideoAsset');
+        const progressFill = document.getElementById('timelineProgressFill');
+        const timeCounter = document.getElementById('playerTimeCounter');
+        const playBtn = document.getElementById('hudPlayPauseBtn');
+
+        function navigateTabs(targetTab) {
+            document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active-page'));
+            document.querySelectorAll('.toggle-container .toggle-btn').forEach(b => b.classList.remove('active'));
+            
+            if(targetTab === 'series') {
+                document.getElementById('page-series-view').classList.add('active-page');
+                document.getElementById('tab-series').classList.add('active');
+            } else if(targetTab === 'library') {
+                document.getElementById('page-library-view').classList.add('active-page');
+                document.getElementById('tab-library').classList.add('active');
+                buildLibraryGrid();
+            }
+        }
+
+        /* --- DISPLAYING DECK INTERACTION CONTROLS --- */
+        function openShowDashboard(showKey) {
+            currentActiveShowKey = showKey;
+            const data = seriesDatabase[showKey];
+            
+            document.getElementById('viewerTitle').innerText = data.title;
+            document.getElementById('viewerDesc').innerText = data.desc;
+            document.getElementById('viewerBanner').style.background = `linear-gradient(to bottom, rgba(4,4,6,0) 30%, #040406 100%), url('${data.banner}') no-repeat center 20%/cover`;
+            
+            // Generate Play From Start linking first episode
+            const firstEp = data.episodes[1][0];
+            document.getElementById('viewerPrimaryPlayBtn').onclick = function() {
+                launchVideoCore(firstEp.url, `${data.title} S1 E1`, data.poster, 0);
+            };
+
+            // Build dynamic dropdown selection options array
+            const dropBox = document.getElementById('seasonSelectBox');
+            dropBox.innerHTML = "";
+            for(let s = 1; s <= data.seasonsCount; s++) {
+                const opt = document.createElement('option');
+                opt.value = s;
+                opt.innerText = `Season ${s}`;
+                dropBox.appendChild(opt);
+            }
+
+            renderEpisodesForSelectedSeason();
+            
+            document.getElementById('globalShowViewer').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function renderEpisodesForSelectedSeason() {
+            const showData = seriesDatabase[currentActiveShowKey];
+            const currentSelectedSeason = document.getElementById('seasonSelectBox').value;
+            const targetsContainer = document.getElementById('viewerEpisodeList');
+            
+            targetsContainer.innerHTML = "";
+            const currentEpisodesList = showData.episodes[currentSelectedSeason] || [];
+
+            currentEpisodesList.forEach((ep, index) => {
+                const rowItem = document.createElement('div');
+                rowItem.className = "ep-list-item";
+                
+                const epLabelTitle = `${showData.title} S${currentSelectedSeason} E${index + 1}`;
+                rowItem.onclick = function() {
+                    launchVideoCore(ep.url, epLabelTitle, showData.poster, 0);
+                };
+
+                rowItem.innerHTML = `
+                    <span>${ep.name}</span>
+                    <span class="ep-play-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> STREAM</span>
+                `;
+                targetsContainer.appendChild(rowItem);
+            });
+        }
+
+        function closeShowDashboard() {
+            document.getElementById('globalShowViewer').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        /* --- THEATER PLAYER BACKEND SYSTEM --- */
+        function launchVideoCore(streamUrl, assetTitle, posterImg, customTimestamp = 0) {
+            globalVideoId = assetTitle;
+            globalPosterUrl = posterImg;
+            videoElement.src = streamUrl;
+            playerContainer.style.display = 'block';
+            
+            let parsedTime = parseFloat(customTimestamp);
+
+            if(parsedTime === 0) {
+                const searchCache = localStorage.getItem(globalVideoId);
+                if(searchCache) {
+                    const compiled = JSON.parse(searchCache);
+                    parsedTime = parseFloat(compiled.time) || 0;
+                }
+            }
+
+            videoElement.load();
+            videoElement.currentTime = parsedTime;
+            
+            const playPromise = videoElement.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    playBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+                }).catch(error => console.log("Playback engine trace catch:", error));
+            }
+            
+            window.addEventListener('mousemove', triggerIdleMonitor);
+            triggerIdleMonitor();
+        }
+
+        function shutdownVideoCore() {
+            registerProgressToken();
+            videoElement.pause();
+            videoElement.src = "";
+            playerContainer.style.display = 'none';
+            playerContainer.classList.remove('player-idle');
+            clearTimeout(idleTimer);
+            window.removeEventListener('mousemove', triggerIdleMonitor);
+        }
+
+        function registerProgressToken() {
+            if(!globalVideoId || isNaN(videoElement.duration) || videoElement.duration === 0) return;
+            const configurationPacket = {
+                title: globalVideoId,
+                url: videoElement.src,
+                poster: globalPosterUrl,
+                time: videoElement.currentTime,
+                duration: videoElement.duration
+            };
+            localStorage.setItem(globalVideoId, JSON.stringify(configurationPacket));
+        }
+
+        function togglePlaybackEngine() {
+            if(videoElement.paused) {
+                videoElement.play();
+                playBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+            } else {
+                videoElement.pause();
+                playBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+                registerProgressToken();
+            }
+        }
+
+        function triggerIdleMonitor() {
+            playerContainer.classList.remove('player-idle');
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                if (!videoElement.paused) playerContainer.classList.add('player-idle');
+            }, 2000); 
+        }
+
+        videoElement.addEventListener('timeupdate', () => {
+            const current = videoElement.currentTime;
+            const duration = videoElement.duration || 0;
+            if(duration > 0) {
+                const ratio = (current / duration) * 100;
+                progressFill.style.width = ratio + '%';
+            }
+            timeCounter.innerText = runTimeConversion(current) + ' / ' + runTimeConversion(duration);
+            if(Math.floor(current) % 5 === 0) registerProgressToken();
+        });
+
+        function runTimeConversion(totalSeconds) {
+            if (isNaN(totalSeconds)) return "00:00";
+            let m = Math.floor(totalSeconds / 60);
+            let s = Math.floor(totalSeconds % 60);
+            return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+        }
+
+        function scrubTimeline(event) {
+            const matrix = event.currentTarget.getBoundingClientRect();
+            const placement = event.clientX - matrix.left;
+            const delta = placement / matrix.width;
+            if(!isNaN(videoElement.duration)) {
+                videoElement.currentTime = delta * videoElement.duration;
+                registerProgressToken();
+            }
+        }
+
+        function buildLibraryGrid() {
+            const layoutContainer = document.getElementById('libraryShowcaseDeck');
+            const placeholder = document.getElementById('fallbackNotice');
+            layoutContainer.innerHTML = "";
+            let itemCounter = 0;
+
+            for(let i = 0; i < localStorage.length; i++) {
+                const indexKey = localStorage.key(i);
+                if(indexKey.includes(" S1 ") || indexKey.includes(" S2 ") || indexKey.includes(" S3 ") || indexKey.includes(" S4 ") || indexKey.includes(" S5 ") || indexKey.includes(" S6 ") || indexKey.includes(" S7 ")) { 
+                    itemCounter++;
+                    const context = JSON.parse(localStorage.getItem(indexKey));
+                    const progressRatio = (parseFloat(context.time) / parseFloat(context.duration)) * 100;
+
+                    const cardElement = document.createElement('div');
+                    cardElement.className = "media-card";
+                    cardElement.onclick = function() {
+                        launchVideoCore(context.url, context.title, context.poster, context.time);
+                    };
+
+                    cardElement.innerHTML = `
+                        <div class="poster-wrapper"><img src="${context.poster}" alt="Poster"></div>
+                        <div class="title-label"><h3>${context.title}</h3></div>
+                        <div class="progress-track"><div class="progress-current" style="width: ${progressRatio}%"></div></div>
+                    `;
+                    layoutContainer.appendChild(cardElement);
+                }
+            }
+            placeholder.style.display = (itemCounter > 0) ? 'none' : 'block';
+        }
+    </script>
+</body>
+</html>
